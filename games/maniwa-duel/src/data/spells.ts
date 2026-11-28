@@ -659,4 +659,64 @@ export const SPELLS: readonly SpellDef[] = [
       { type: 'draw', value: 1 },
     ],
   },
+
+  // --------------------------------- 2026-11-28 追加（待ち行列5）
+  {
+    id: 'i033', name: '八咫鏡', ruby: 'やたのかがみ', kind: 'spell',
+    spellType: 'normal', form: 'artifact',
+    // maniwa-tcg は searchCreature + heal ownActive 40 + draw 1。
+    //   姫神のサーチはそのまま search kind: 'monster'
+    //   前衛の回復 40 → ライフへ ×20 で 800（i006 不死の霊薬 と同じ読み替え）
+    //   draw 1 はそのまま
+    flavor: '岩戸の前に掲げられた鏡。覗き込んだ者は、自分が何であったかを思い出す。',
+    origin: 'japan', rarity: 'superRare',
+    onActivate: [
+      { type: 'search', kind: 'monster' },
+      { type: 'lifeHeal', target: 'self', value: 800 },
+      { type: 'draw', value: 1 },
+    ],
+  },
+  {
+    id: 'i034', name: 'シギュンの鉢', ruby: 'シギュンのはち', kind: 'spell',
+    spellType: 'normal', form: 'artifact',
+    // maniwa-tcg は 毒 + damage opponentBenchAll 20。
+    //   継続の毒は無い（SPEC 6.4 の第2層）ので、i013 劫初の猛毒 と同じく
+    //   **攻撃力の低下**に読み替えた。鉢を離れた隙に滴るので、落ちる先は場の全員
+    //   控えへの 20 → ライフへ ×20 で 400（SPEC 6.2 のとおり damage はライフへ移る）
+    flavor: '縛められた者の上で蛇が滴らせる毒を、妻が受け止めつづける鉢。空けに離れた隙だけ、毒は落ちる。',
+    origin: 'norse', rarity: 'superRare',
+    onActivate: [
+      { type: 'atkChange', target: 'opponentMonsterAll', value: -400 },
+      { type: 'lifeDamage', target: 'opponent', value: 400 },
+    ],
+  },
+  {
+    id: 'i035', name: '神楽鈴', ruby: 'かぐらすず', kind: 'spell',
+    spellType: 'normal', form: 'artifact',
+    // maniwa-tcg は discardEnergy + heal ownActive 20。
+    //   エネルギーが無いので、i011 冥府の渡し銭 と同じく手札を1枚取り上げる形にした。
+    //   「まとわりついた穢れがどこにも留まれない」ので、落ちるのは相手の手元
+    //   前衛の回復 20 → ライフへ ×20 で 400
+    flavor: '舞い手が振る十二の鈴。音の渡るあいだ、まとわりついた穢れはどこにも留まれない。',
+    origin: 'japan', rarity: 'rare',
+    onActivate: [
+      { type: 'discard', target: 'opponent', value: 1 },
+      { type: 'lifeHeal', target: 'self', value: 400 },
+    ],
+  },
+  {
+    id: 'i036', name: '聖甲虫の護符', ruby: 'せいこうちゅうのごふ', kind: 'spell',
+    spellType: 'normal', form: 'artifact',
+    // maniwa-tcg は switchOpponent + draw 1。
+    //   i016 銀の鍵 では入れ替えを落としたが、**こちらは position で素直に表せる。**
+    //   惹句が「昼と夜が入れ替わるように、向かい合う者も入れ替わる」なので、
+    //   相手の姫神1体の表示形式を変える形に移した
+    //   draw 1 はそのまま
+    flavor: '日輪を転がす甲虫を象った護符。昼と夜が入れ替わるように、向かい合う者も入れ替わる。',
+    origin: 'egypt', rarity: 'common',
+    onActivate: [
+      { type: 'position', target: 'opponentMonsterOne', position: 'defense' },
+      { type: 'draw', value: 1 },
+    ],
+  },
 ]
