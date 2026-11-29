@@ -1091,6 +1091,43 @@ export const ACTIONS: readonly ActionCard[] = [
       { type: 'selfDamage', value: 10 },
     ],
   },
+  {
+    id: 'a043', name: 'エレウシスの秘儀', ruby: 'エレウシスのひぎ', kind: 'action',
+    origin: 'greece', rarity: 'superRare',
+    flavor: '語ることを禁じられた儀。松明を手に幾段も降りた者だけが、麦の穂の意味を知って戻る。',
+    /*
+     * **効果が4個の道標は0種だった**（1個11種 / 2個24種 / 3個7種）。
+     * 神具には1種ある（2026-11-29 に数えた）。ここを埋める。
+     *
+     * 幾段もの儀を踏んで初めて見えるものがある話なので、
+     * **小さな効果を4つ並べる**形がそのまま筋になる。
+     * SPEC 8.2 のとおり回復（10）はダメージ（20）より小さくしてある。
+     */
+    effects: [
+      { type: 'draw', value: 2 },
+      { type: 'searchCreature' },
+      { type: 'heal', target: 'ownActive', value: 10 },
+      { type: 'damage', target: 'opponentActive', value: 20 },
+    ],
+  },
+  {
+    id: 'a044', name: '羊肝の兆し', ruby: 'ようかんのきざし', kind: 'action',
+    origin: 'mesopotamia', rarity: 'rare',
+    flavor: '犠牲の羊から取り出した肝を、粘土の模型と見比べて読む。皺の一本が明日の戦を決める。',
+    /*
+     * 効果タイプの最少は coinFlip 3 / gainEnergy 3 / attachEnergy 3 で並んでいた。
+     * **coinFlip と gainEnergy を1枚で埋める。**
+     *
+     * 占いの札は china に2種（i015 亀甲の卜 / i017 筊杯）あるが、
+     * **羊の肝で兆しを読むのは mesopotamia の作法**なので系統が重ならない。
+     */
+    effects: [
+      {
+        type: 'coinFlip', count: 1, min: 1,
+        then: [{ type: 'gainEnergy' }, { type: 'draw', value: 1 }],
+      },
+    ],
+  },
 ]
 
 // ------------------------------------------------ 絶技（バトル場の対応キャラ専用）

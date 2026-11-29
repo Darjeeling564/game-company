@@ -719,4 +719,55 @@ export const SPELLS: readonly SpellDef[] = [
       { type: 'draw', value: 1 },
     ],
   },
+
+  // --------------------------------- 2026-11-29 追加（待ち行列5）
+  {
+    id: 'i037', name: 'ドラウプニル', kind: 'spell',
+    spellType: 'normal', form: 'artifact',
+    // maniwa-tcg は draw 3 + searchCreature。**どちらも姫神戦記にそのままある**ので、
+    // 読み替えの要らない珍しい1枚になる
+    flavor: '九夜ごとに八つの指輪を滴らせる腕輪。手にした者のまわりには、いつも余りがある。',
+    origin: 'norse', rarity: 'rare',
+    onActivate: [
+      { type: 'draw', value: 3 },
+      { type: 'search', kind: 'monster' },
+    ],
+  },
+  {
+    id: 'i038', name: 'アンズーの風切羽', ruby: 'アンズーのかざきりばね', kind: 'spell',
+    spellType: 'normal', form: 'artifact',
+    // maniwa-tcg は damage opponentBenchRandom 30 + switchOpponent。
+    //   控えへの 30 → ライフへ ×20 で 600（SPEC 6.2）
+    //   入れ替えは i036 聖甲虫の護符 と同じく position に移した。ただし惹句が
+    //   **「隠れていたものが引きずり出される」**なので、向きは defense ではなく attack
+    flavor: '天命の書を奪った大鷲の風切羽。ひと煽りで、隠れていたものが引きずり出される。',
+    origin: 'mesopotamia', rarity: 'rare',
+    onActivate: [
+      { type: 'lifeDamage', target: 'opponent', value: 600 },
+      { type: 'position', target: 'opponentMonsterOne', position: 'attack' },
+    ],
+  },
+  {
+    id: 'i039', name: 'アルジュナの箭筒', ruby: 'アルジュナのやづつ', kind: 'spell',
+    spellType: 'normal', form: 'artifact',
+    // maniwa-tcg は damagePerHeads 10×2 + draw 1。硬貨判定が無いので**期待値**を採った。
+    //   10 × 2 ÷ 2 = 10 → ライフへ ×20 で 200
+    flavor: '汲んでも尽きぬ矢を蓄えた箭筒。番えた数だけ、狙いは分かれて飛ぶ。',
+    origin: 'india', rarity: 'common',
+    onActivate: [
+      { type: 'lifeDamage', target: 'opponent', value: 200 },
+      { type: 'draw', value: 1 },
+    ],
+  },
+  {
+    id: 'i040', name: 'ユゴスの黒石', ruby: 'ユゴスのこくせき', kind: 'spell',
+    spellType: 'normal', form: 'artifact',
+    // maniwa-tcg は coinFlip（damage 30）。i015 亀甲の卜 / i017 筊杯 では
+    // **惹句の別の側（読む・問う）を採って search にした**が、
+    // **こちらは内側がダメージなので、同じ手は使えない。** 期待値で移す。
+    //   30 ÷ 2 = 15 → ライフへ ×20 で 300
+    flavor: '星間を越えて届いた黒い石。覗き込んで呼べば、ときどき何かが応える。',
+    origin: 'cthulhu', rarity: 'common',
+    onActivate: [{ type: 'lifeDamage', target: 'opponent', value: 300 }],
+  },
 ]
