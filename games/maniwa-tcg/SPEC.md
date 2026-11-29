@@ -5217,3 +5217,40 @@ CSS のコメントは**「縁取りは drop-shadow に置き換える」**と�
 **今夜は測っていないので、違反とは書かない。**
 次の B の夜に、9.12 の対象を `.card__body--art .card__name` から
 **「虹の文字すべて」**（`.is-gradient-text` の子孫のうち文字を持つもの）に広げて測る。
+
+### 9.30 道標は**効果が4個のものが0種**だった（2026-11-29 実測）
+
+#### 9.30.1 測った形
+
+| 軸 | 実測（道標 42種） |
+|---|---|
+| 系統 × レアリティ | **空きマスなし**（UR9 / SR10 / R12 / C11、検算 42/42 OK） |
+| **効果の個数** | 1個:11種 / 2個:24種 / 3個:7種 / **4個:0種** |
+| 効果タイプの最少 | `attachEnergy` 3 / `gainEnergy` 3 / `coinFlip` 3（並び） |
+| 対象の最少 | `opponentBenchRandom` 4 / `ownActive` 5。`opponentActive` は 21 |
+
+**神具には効果が4個のものが1種ある**ので、道標にだけ無い形である。
+
+#### 9.30.2 この夜の2種
+
+- **`a043 エレウシスの秘儀`**（greece / SR）— `draw 2` + `searchCreature` + `heal 10` + `damage 20`。
+  **道標で初めての「効果4個」。** 幾段もの儀を踏む話なので、小さな効果を並べる形が筋になる。
+  SPEC 8.2 のとおり**回復（10）はダメージ（20）より小さい**
+- **`a044 羊肝の兆し`**（mesopotamia / R）— `coinFlip` → `gainEnergy` + `draw 1`。
+  **最少タイの効果タイプ2つ（`coinFlip` と `gainEnergy`）を1枚で埋める。**
+  占いの札は china に2種あるが、**羊の肝で読むのは mesopotamia の作法**なので系統が重ならない
+
+威力は 158.4（SR帯 115〜190）と 63.0（R帯 60〜115）。
+`rarity.ts --diff` **ずれ0枚** / `ultimate-check.ts --diff` **0種**。
+
+#### 9.30.3 ★ `flavor` を書き忘れて typecheck が落ちた
+
+最初の版は2種とも `flavor` が無く、**`tsc` が `TS2741: Property 'flavor' is missing` で落ちた。**
+
+```
+support.ts(1094,3): error TS2741: Property 'flavor' is missing ... but required in type 'ActionCard'
+```
+
+**型が捕まえたので実害は無かった**が、**必須項目を埋めたつもりで1つ落としていた。**
+`ActionCard` が `flavor` を必須にしているのは正しく、
+**ここは人の確認ではなく型に任せるべき所**である。記録だけ残す。
