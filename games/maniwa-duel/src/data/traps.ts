@@ -457,4 +457,33 @@ export const TRAPS: readonly TrapDef[] = [
       { type: 'draw', value: 1 },
     ],
   },
+
+  // --------------------------------- 2026-11-30 追加（待ち行列5）
+  {
+    id: 'a035', name: '鳴鏑', ruby: 'なりかぶら', kind: 'trap',
+    trapType: 'normal',
+    // maniwa-tcg は damage opponentBenchRandom 50 + draw 1。
+    //   控えへの 50 → ライフへ ×20 で 1000（SPEC 6.2）
+    //   「隠れていた者の影が立つ」ので、i038 アンズーの風切羽 と同じく
+    //   **表へ引き出す**形を足せるが、**元が2つなので効果は増やさない**（a034 と同じ方針）
+    flavor: '鳴りながら飛ぶ矢。音の落ちた先に、隠れていた者の影が立つ。',
+    origin: 'japan', rarity: 'rare',
+    onActivate: [
+      { type: 'lifeDamage', target: 'opponent', value: 1000 },
+      { type: 'draw', value: 1 },
+    ],
+  },
+  {
+    id: 'a036', name: '不死の甘露', ruby: 'ふしのかんろ', kind: 'trap',
+    trapType: 'normal',
+    // maniwa-tcg は heal ownBenchAll 20 + draw 1。控えという場所が無いので
+    // 回復はライフへ移る（SPEC 6.2）。20 → ×20 で 400。
+    // **i041 霊芝 と同じ中身になる**が、元の2枚も同じ効果なので揃えてよい
+    flavor: '攪拌の果てに浮かんだ一滴。控えの者たちの傷から順に、ゆっくりと塞がっていく。',
+    origin: 'india', rarity: 'common',
+    onActivate: [
+      { type: 'lifeHeal', target: 'self', value: 400 },
+      { type: 'draw', value: 1 },
+    ],
+  },
 ]

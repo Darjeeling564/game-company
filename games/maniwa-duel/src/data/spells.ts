@@ -770,4 +770,28 @@ export const SPELLS: readonly SpellDef[] = [
     origin: 'cthulhu', rarity: 'common',
     onActivate: [{ type: 'lifeDamage', target: 'opponent', value: 300 }],
   },
+
+  // --------------------------------- 2026-11-30 追加（待ち行列5）
+  {
+    id: 'i041', name: '霊芝', ruby: 'れいし', kind: 'spell',
+    spellType: 'normal', form: 'artifact',
+    // maniwa-tcg は heal ownBenchAll 20 + draw 1。控えという場所が無いので、
+    // 回復はライフへ移る（SPEC 6.2）。20 → ×20 で 400
+    flavor: '仙境の岩陰にだけ生える瑞草。欠片を分け合えば、控えの者まで息を吹き返す。',
+    origin: 'china', rarity: 'common',
+    onActivate: [
+      { type: 'lifeHeal', target: 'self', value: 400 },
+      { type: 'draw', value: 1 },
+    ],
+  },
+  {
+    id: 'i042', name: 'アペプの吐息', ruby: 'アペプのといき', kind: 'spell',
+    spellType: 'normal', form: 'artifact',
+    // maniwa-tcg は どく。継続の毒は第2層（SPEC 6.4）なので v1 に無く、
+    // i013 劫初の猛毒 / i034 シギュンの鉢 と同じく**攻撃力の低下**に読み替えた。
+    // 毒の評価値 15 → ×20 で 300。相手1体にだけ吐きかける札なので対象は1体
+    flavor: '日輪を呑む大蛇が闇の底で吐く息。触れた者は陽の下に戻っても毒が抜けない。',
+    origin: 'egypt', rarity: 'common',
+    onActivate: [{ type: 'atkChange', target: 'opponentMonsterOne', value: -300 }],
+  },
 ]
