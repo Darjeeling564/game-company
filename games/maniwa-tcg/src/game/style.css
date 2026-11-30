@@ -645,6 +645,16 @@ body {
   background-position: center 18%;
 }
 
+/*
+ * 一覧の行は文字を切り抜かないので、UR では color: var(--card-text) が
+ * グラデーションのぶん無効になり、親のクリームが継承されてくる（SPEC 9.31.4）。
+ * 地が明るい虹の帯なのに文字までクリームになり、普通の行と逆の組み合わせだった。
+ * **文字はレアリティ由来の --card-edge（ほぼ黒）から取る。** 新しい色の値は足さない
+ */
+.deck-item.is-gradient-text {
+  color: var(--card-edge);
+}
+
 .deck-item__text { flex: 1 1 auto; min-width: 0; display: grid; }
 .deck-item__name { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .deck-item__sub { font-size: 10.5px; opacity: 0.75; }
