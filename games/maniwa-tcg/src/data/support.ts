@@ -1569,4 +1569,44 @@ export const ULTIMATES: readonly UltimateCard[] = [
       { type: 'damage', target: 'opponentBenchRandom', value: 30 },
     ],
   },
+  {
+    id: 'u034', name: 'ギガントマキア', kind: 'ultimate',
+    origin: 'greece', rarity: 'ultra', requires: 'e012',
+    /*
+     * **絶技の系統は greece と india が2種で最少だった**（cthulhu 5 / egypt 4 / mesopotamia 4）。
+     * ここを埋める。対応姫神は `e012 ガイアEX`。
+     *
+     * 大地そのものが巨人を産んで神々に戦を挑む話なので、
+     * **前に立つ者だけでなく控えまで巻き込む**形にした。
+     *
+     * SPEC 16.5.1 の検算: e012 の効率は 35.0。
+     *   110 + 10×1.5 = 125 → コスト3 で効率 41.67 → 比 1.190（1.05〜1.30 の中）
+     */
+    flavor: '腹から立ち上がった巨人たちが、天へ山を積む。産んだ者がそれを止めることはない。',
+    cost: ['earth', 'earth', 'colorless'],
+    effects: [
+      { type: 'damage', target: 'opponentActive', value: 110 },
+      { type: 'damage', target: 'opponentBenchAll', value: 10 },
+    ],
+  },
+  {
+    id: 'u035', name: '天つ風', ruby: 'あまつかぜ', kind: 'ultimate',
+    origin: 'japan', rarity: 'ultra', requires: 'k012',
+    /*
+     * 対応姫神は `k012 フウジンEX`（2026-11-25 に足した japan × wind の UR）。
+     * **EX 由来の絶技は使用率が高い**（平均 37.5% / 非EX は 21.1%。2026-09-05 実測）。
+     *
+     * `k012` の最強ワザ「風袋を解く」が袋の口を緩めるところなので、
+     * **こちらは袋ごと空ける**。控えへの巻き込みを倍にして差を付けた。
+     *
+     * SPEC 16.5.1 の検算: k012 の効率は 36.67。
+     *   100 + 20×1.5 = 130 → コスト3 で効率 43.33 → 比 1.182（1.05〜1.30 の中）
+     */
+    flavor: '背の袋を結び目ごと切る。吹き渡ったあとには、立っていた形が何ひとつ残らない。',
+    cost: ['wind', 'wind', 'colorless'],
+    effects: [
+      { type: 'damage', target: 'opponentActive', value: 100 },
+      { type: 'damage', target: 'opponentBenchAll', value: 20 },
+    ],
+  },
 ]
