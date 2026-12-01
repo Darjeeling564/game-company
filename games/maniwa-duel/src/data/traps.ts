@@ -486,4 +486,60 @@ export const TRAPS: readonly TrapDef[] = [
       { type: 'draw', value: 1 },
     ],
   },
+
+  // --------------------------------- 2026-12-01 追加（待ち行列5）
+  {
+    id: 'a037', name: 'オーズレリル', kind: 'trap',
+    trapType: 'normal',
+    // maniwa-tcg は draw 2 + heal ownActive 10。
+    //   draw はそのまま。回復 10 → ライフへ ×20 で 200（SPEC 6.2）
+    flavor: '詩の蜜酒を湛えた釜。一口含めば言葉が溢れ、傷の痛みも遠のくという。',
+    origin: 'norse', rarity: 'common',
+    onActivate: [
+      { type: 'draw', value: 2 },
+      { type: 'lifeHeal', target: 'self', value: 200 },
+    ],
+  },
+  {
+    id: 'a038', name: '熱砂の渦', ruby: 'ねっさのうず', kind: 'trap',
+    trapType: 'normal',
+    // maniwa-tcg は switchOpponent + damagePerHeads 10×1。
+    //   入れ替えは i036 / i038 と同じく position に移した。**「前に出た者から順に
+    //   退かされ」**なので、向きは i038 の attack ではなく **defense**
+    //   硬貨1回は期待値 10 ÷ 2 = 5 → ライフへ ×20 で 100
+    flavor: '地平から立ちのぼる砂の柱。前に出た者から順に退かされ、肌を灼かれる。',
+    origin: 'egypt', rarity: 'common',
+    onActivate: [
+      { type: 'position', target: 'opponentMonsterOne', position: 'defense' },
+      { type: 'lifeDamage', target: 'opponent', value: 100 },
+    ],
+  },
+  {
+    id: 'a039', name: 'プロメテウスの火', ruby: 'プロメテウスのひ', kind: 'trap',
+    trapType: 'normal',
+    // maniwa-tcg は attachEnergy ownBenchAll + gainEnergy + selfDamage 20。
+    //   **エネルギーが2つとも意味を失う**（SPEC 6.2）ので、惹句の
+    //   **「配り続けた」**側を採り、手札を増やす形にした（i011 / i035 と同じ考え方）。
+    //   自傷 20 → 自分のライフへ ×20 で 400。**渡した者が罰を負う形は残す**
+    flavor: '天から盗んだ火を、鎖に繋がれてなお人へ配り続けた。渡した者の肝は、毎朝ついばまれる。',
+    origin: 'greece', rarity: 'superRare',
+    onActivate: [
+      { type: 'draw', value: 3 },
+      { type: 'lifeDamage', target: 'self', value: 400 },
+    ],
+  },
+  {
+    id: 'a040', name: '羿の射日', ruby: 'げいのしゃじつ', kind: 'trap',
+    trapType: 'normal',
+    // maniwa-tcg は damagePerHeads 10×9 + damage opponentBenchAll 10。
+    //   硬貨9回は期待値 10 × 9 ÷ 2 = 45 → ライフへ ×20 で 900
+    //   （a034 アヌンナキの裁定 と同じく、揺れより期待値の一致を取る）
+    //   控え全体への 10 → i034 / u023 と同じく**場の全員の攻撃力**へ（10 → -200）
+    flavor: '十の日が同時に昇り、地は焼けた。弓の名手が九つを射落とし、ひとつだけを残した。',
+    origin: 'china', rarity: 'ultra',
+    onActivate: [
+      { type: 'lifeDamage', target: 'opponent', value: 900 },
+      { type: 'atkChange', target: 'opponentMonsterAll', value: -200 },
+    ],
+  },
 ]
