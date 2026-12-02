@@ -542,4 +542,62 @@ export const TRAPS: readonly TrapDef[] = [
       { type: 'atkChange', target: 'opponentMonsterAll', value: -200 },
     ],
   },
+
+  // --------------------------------- 2026-12-02 追加（待ち行列5の罠はこれで終わり）
+  {
+    id: 'a041', name: '因果の目', ruby: 'いんがのめ', kind: 'trap',
+    trapType: 'normal',
+    // maniwa-tcg は coinFlip（damage 20 + draw 1）。
+    //   **内側がダメージなので期待値**（11-29 に決めた分け方）。
+    //   20 ÷ 2 = 10 → ライフへ ×20 で 200。draw も半分にはできないので、
+    //   **引くほうは残して1枚**にした（0.5枚は表せない）
+    flavor: '為したことは、賽の目のように巡って返る。いつ返るかだけが誰にも読めない。',
+    origin: 'india', rarity: 'common',
+    onActivate: [
+      { type: 'lifeDamage', target: 'opponent', value: 200 },
+      { type: 'draw', value: 1 },
+    ],
+  },
+  {
+    id: 'a042', name: 'ミストルティンの枝', ruby: 'ミストルティンのえだ', kind: 'trap',
+    trapType: 'normal',
+    // maniwa-tcg は damage opponentBenchRandom 40 + selfDamage 10。
+    //   控えへの 40 → ライフへ ×20 で 800
+    //   自傷 10 → 自分のライフへ ×20 で 200。**投げた者が罰を負う形は残す**（a039 と同じ）
+    flavor: '誓いを立てさせ忘れた、ただ一本の若枝。目の見えぬ手に握らせれば、狙わずとも当たる。',
+    origin: 'norse', rarity: 'common',
+    onActivate: [
+      { type: 'lifeDamage', target: 'opponent', value: 800 },
+      { type: 'lifeDamage', target: 'self', value: 200 },
+    ],
+  },
+  {
+    id: 'a043', name: 'エレウシスの秘儀', ruby: 'エレウシスのひぎ', kind: 'trap',
+    trapType: 'normal',
+    // maniwa-tcg は draw 2 + searchCreature + heal 10 + damage 20 の**4つ**。
+    //   draw と search はそのまま。回復 10 → ライフへ 200、ダメージ 20 → ライフへ 400
+    //   **効果4つの罠はこれが初めて**（姫神戦記の罠は1〜3つだった）
+    flavor: '語ることを禁じられた儀。松明を手に幾段も降りた者だけが、麦の穂の意味を知って戻る。',
+    origin: 'greece', rarity: 'superRare',
+    onActivate: [
+      { type: 'draw', value: 2 },
+      { type: 'search', kind: 'monster' },
+      { type: 'lifeHeal', target: 'self', value: 200 },
+      { type: 'lifeDamage', target: 'opponent', value: 400 },
+    ],
+  },
+  {
+    id: 'a044', name: '羊肝の兆し', ruby: 'ようかんのきざし', kind: 'trap',
+    trapType: 'normal',
+    // maniwa-tcg は coinFlip（gainEnergy + draw 1）。
+    //   **内側が search 寄りなので、惹句の別の側を採る**（11-29 に決めた分け方の片方。
+    //   i015 亀甲の卜 / i017 筊杯 と同じ）。エネルギーは意味を失うので、
+    //   **「明日の戦を決める」**ほうを採って引き当てる形にした
+    flavor: '犠牲の羊から取り出した肝を、粘土の模型と見比べて読む。皺の一本が明日の戦を決める。',
+    origin: 'mesopotamia', rarity: 'rare',
+    onActivate: [
+      { type: 'search', kind: 'monster' },
+      { type: 'draw', value: 1 },
+    ],
+  },
 ]
