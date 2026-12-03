@@ -862,6 +862,33 @@ const THUNDER: readonly CreatureCard[] = [
         ] },
     ],
   },
+  {
+    /*
+     * 雷は9属性のなかで唯一11体しかおらず（他の有属性はすべて12体）、
+     * そのうえ雷のコモンは2体で属性別の最少。greece もコモンが2体で、
+     * レアリティが上に偏った系統だった。その薄いところが重なる場所に置いた。
+     *
+     * t003 ゼウスEX の雷霆を鍛えた工匠なので、既存カードとの繋がりもある。
+     * 三兄弟の残り（ステロペス・アルゲス）は次の姫神の夜に使える。
+     *
+     * 総合力 110 + 22.5×3 + 45×0.6 = 204.5（コモンは 225 未満）。
+     * 「鍛冶の火花」は評価値 30 + 10×1.5 = 45、効率 22.5。
+     * ベンチを撃つワザは 106 体中8件しかなく、ここも薄い（SPEC 16 の対象の偏り）。
+     */
+    id: 't012', name: 'ブロンテス', kind: 'creature',
+    flavor: '雷霆を鍛えた一つ目の工匠。槌を振り下ろすたび、炉から飛んだ火花が遠くの者まで焼いた。',
+    origin: 'greece', rarity: 'common',
+    type: 'thunder', hp: 110, ex: false, retreatCost: 2, stage: 0,
+    attacks: [
+      { name: '槌打ち', ruby: 'つちうち', cost: ['thunder'],
+        effects: [{ type: 'damage', target: 'opponentActive', value: 20 }] },
+      { name: '鍛冶の火花', ruby: 'かじのひばな', cost: ['thunder', 'colorless'],
+        effects: [
+          { type: 'damage', target: 'opponentActive', value: 30 },
+          { type: 'damage', target: 'opponentBenchAll', value: 10 },
+        ] },
+    ],
+  },
 ]
 
 // ------------------------------------------------ 水
@@ -1434,6 +1461,35 @@ const DARK: readonly CreatureCard[] = [
         effects: [
           { type: 'damage', target: 'opponentActive', value: 110 },
           { type: 'selfDamage', value: 20 },
+        ] },
+    ],
+  },
+  {
+    /*
+     * china は SR が2体しかなく（mesopotamia と並んで全系統で最少）、闇も SR が2体で
+     * 属性のなかで最少。さらに china の闇は d008 チーヨウ1体だけだった。
+     * その3つが重なる場所に置いた。
+     *
+     * 首を落とした相手の黄帝は e011 黄帝EX、同じく黄帝に敗れたのが d008 チーヨウなので、
+     * 既存の2枚と三角になる。
+     *
+     * `switchOpponent` は 106 体中4体しか持たない薄い効果で（f010 / k011 / t010 / w012）、
+     * **闇と china では初めて**になる。コスト3で持つ SR も初めて。
+     *
+     * 総合力 120 + 30.0×3 + 90×0.6 = 264.0（SR は 255 以上 300 未満）。
+     * 「乱れ斬り」は評価値 80 + 10 = 90、効率 30.0。
+     */
+    id: 'd013', name: '刑天', ruby: 'けいてん', kind: 'creature',
+    flavor: '黄帝に首を落とされてなお、斧と盾を手放さなかった。乳を目とし、臍を口として、今も舞い続けている。',
+    origin: 'china', rarity: 'superRare',
+    type: 'dark', hp: 120, ex: false, retreatCost: 2, stage: 0,
+    attacks: [
+      { name: '干戚を執る', ruby: 'かんせきをとる', cost: ['dark'],
+        effects: [{ type: 'damage', target: 'opponentActive', value: 30 }] },
+      { name: '乱れ斬り', ruby: 'みだれぎり', cost: ['dark', 'dark', 'colorless'],
+        effects: [
+          { type: 'damage', target: 'opponentActive', value: 80 },
+          { type: 'switchOpponent' },
         ] },
     ],
   },
