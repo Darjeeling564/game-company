@@ -2690,6 +2690,37 @@ body {
 .finish--win .finish__title { color: #ffd678; text-shadow: 0 0 22px rgba(255, 214, 120, 0.7), 0 3px 0 rgba(0,0,0,.5); }
 .finish--loss .finish__title { color: #f0b6a8; }
 
+/*
+ * 負けたときは、題字の後ろに帳が降りる（2026-12-04 追加。SPEC 9.35.6）。
+ *
+ * 勝ちには winGlow があるのに、負けは題字の色だけ、引き分けは指定すら無かった。
+ * 演出の役目は「自分に何が起きたか」を出すことなので、負けにも体重を与える。
+ *
+ * 動かすのは transform と opacity。**取り合いは起きない**——
+ * .finish の ::before は .finish--win しか使っておらず、
+ * --win と --loss が同じ要素に同時に付くことはない。
+ *
+ * **基底の style を「降りきった状態」にしてある。** そのため
+ * prefers-reduced-motion で animation: none になっても帳は出たままになる
+ * （「動かさない代わりに何も出さない」にしない。SPEC 9.4.10）。
+ */
+.finish--loss::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(6, 10, 14, 0.55), transparent 58%);
+  animation: lossPall 1.1s cubic-bezier(0.25, 0.9, 0.3, 1) both;
+  pointer-events: none;
+}
+
+@keyframes lossPall {
+  from { transform: translateY(-14%); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+
+/* 引き分けは題字の色が決まっていなかった。勝ち・負けと見分けがつくようにする */
+.finish--draw .finish__title { color: #cdd6cf; }
+
 .finish__inner > * { position: relative; }
 
 .finish__score { font-size: 18px; }
@@ -2743,7 +2774,8 @@ body {
   .card--faint,
   .finish,
   .finish__inner,
-  .finish--win::before {
+  .finish--win::before,
+  .finish--loss::before {
     animation: none;
   }
   .card__pop { opacity: 1; }
