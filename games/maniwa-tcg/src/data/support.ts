@@ -494,6 +494,47 @@ export const ITEMS: readonly ItemCard[] = [
     // d010 アペプ と対にした札。どくを与える神具は i013（R）と i034（SR）だけで、common は初
     effects: [{ type: 'applyStatus', target: 'opponentActive', status: 'poisoned' }],
   },
+  {
+    /*
+     * 2026-12-05 追加。神具は系統ごとの合計が china 6 / egypt 6 に対し他の6系統は5で、
+     * さらに **rare が1種しか無い系統が greece / japan / mesopotamia / norse の4つ**
+     * あった（その場で実測）。合計5かつ rare 1 の系統に rare を置く。
+     *
+     * 効果の組み合わせは **ownBenchAll**。神具42種で target 別に数えると
+     * opponentActive 18 に対し ownBenchAll は3件しか無く、いちばん薄い。
+     *
+     * 総合力 22.0 × 3.6 = 79.2（rare は 60 以上 115 未満）。
+     * `heal ownBenchAll 30` は 30×0.4 = 12、`draw 2` は 10。
+     *
+     * ダメージを持たない回復札なので SPEC 8.2 は字義どおりには当たらない（SPEC 16.7）。
+     * 健全さは**ターン上限到達率 0%** で見る（a030 大祓 と同じ扱い）。
+     */
+    id: 'i043', name: 'ヒュギエイアの杯', ruby: 'ヒュギエイアのさかずき', kind: 'item', origin: 'greece', rarity: 'rare',
+    flavor: '医神の娘が捧げ持つ杯。蛇が口をつけた薬は、控えの者まで一口ずつ行き渡る。',
+    effects: [
+      { type: 'heal', target: 'ownBenchAll', value: 30 },
+      { type: 'draw', value: 2 },
+    ],
+  },
+  {
+    /*
+     * 2026-12-05 追加。norse も合計5・rare 1 の系統だった。
+     *
+     * **i034 シギュンの鉢 と対になる札**。あちらは「毒を受け止める鉢」で、
+     * こちらは「毒が滴る側の戒め」である（2026-09-23 に d008 の相手として e011 を
+     * 置いたのと同じ据え方）。
+     *
+     * 総合力 30.0 × 3.6 = 108.0（rare は 60 以上 115 未満）。
+     * `discardEnergy 1` は 15、`applyStatus` は 15。
+     * **どくを与える神具は i013（R）/ i034（SR）/ i042（C）に次いで4枚目。**
+     */
+    id: 'i044', name: 'ロキの戒め', ruby: 'ロキのいましめ', kind: 'item', origin: 'norse', rarity: 'rare',
+    flavor: '子の腸で岩に縛られた神。頭上の蛇から滴る毒を、妻が鉢で受け止め続けている。',
+    effects: [
+      { type: 'discardEnergy', target: 'opponentActive', value: 1 },
+      { type: 'applyStatus', target: 'opponentActive', status: 'poisoned' },
+    ],
+  },
 ]
 
 // ------------------------------------------------ 行動（1ターンに1枚）
