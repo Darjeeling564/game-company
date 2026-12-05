@@ -794,4 +794,34 @@ export const SPELLS: readonly SpellDef[] = [
     origin: 'egypt', rarity: 'common',
     onActivate: [{ type: 'atkChange', target: 'opponentMonsterOne', value: -300 }],
   },
+
+  // --------------------------------- 2026-12-05 追加（待ち行列5）
+  {
+    id: 'i043', name: 'ヒュギエイアの杯', ruby: 'ヒュギエイアのさかずき', kind: 'spell',
+    spellType: 'normal', form: 'artifact',
+    // maniwa-tcg は heal ownBenchAll 30 + draw 2。控えという場所が無いので
+    // 回復はライフへ移る（SPEC 6.2）。30 → ×20 で 600。i041 霊芝 と同じ読み替え。
+    // 惹句の「控えの者」はこちらに無い言葉だが、**5項目は原典と一致させる決まり**なので
+    // そのまま持ってきている（i041 も同じ）
+    flavor: '医神の娘が捧げ持つ杯。蛇が口をつけた薬は、控えの者まで一口ずつ行き渡る。',
+    origin: 'greece', rarity: 'rare',
+    onActivate: [
+      { type: 'lifeHeal', target: 'self', value: 600 },
+      { type: 'draw', value: 2 },
+    ],
+  },
+  {
+    id: 'i044', name: 'ロキの戒め', ruby: 'ロキのいましめ', kind: 'spell',
+    spellType: 'normal', form: 'artifact',
+    // maniwa-tcg は discardEnergy 1 + どく。エネルギーが無いので discard に読み替え
+    // （i011 冥府の渡し銭 と同じ）、継続の毒は第2層なので攻撃力の低下に読み替えた
+    // （i013 / i034 / i042 と同じ）。毒の評価値 15 → ×20 で 300。
+    // **i034 シギュンの鉢 と対になる札**で、あちらは毒を受け止める鉢、こちらは滴る側
+    flavor: '子の腸で岩に縛られた神。頭上の蛇から滴る毒を、妻が鉢で受け止め続けている。',
+    origin: 'norse', rarity: 'rare',
+    onActivate: [
+      { type: 'discard', target: 'opponent', value: 1 },
+      { type: 'atkChange', target: 'opponentMonsterOne', value: -300 },
+    ],
+  },
 ]
