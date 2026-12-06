@@ -2721,6 +2721,39 @@ body {
 /* 引き分けは題字の色が決まっていなかった。勝ち・負けと見分けがつくようにする */
 .finish--draw .finish__title { color: #cdd6cf; }
 
+/*
+ * 引き分けは、中央の縫い目が左右に開く（2026-12-06 追加。SPEC 9.37.4）。
+ *
+ * 12-04 に負けへ帳（lossPall）を足したとき、引き分けには題字の色しか足さなかった。
+ * 勝ち＝光が脈打つ / 負け＝帳が降りる / 引き分け＝どちらにも傾かない縫い目、で3つ揃う。
+ *
+ * 動かすのは transform と opacity。**取り合いは起きない**——
+ * .finish の ::before は --win / --loss / --draw のどれか1つしか付かない。
+ *
+ * **基底の style を「開ききった状態」にしてある。** そのため
+ * prefers-reduced-motion で animation: none になっても縫い目は出たままになる
+ * （「動かさない代わりに何も出さない」にしない。SPEC 9.4.10）。
+ */
+.finish--draw::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 38%,
+    rgba(205, 214, 207, 0.18) 49%,
+    rgba(205, 214, 207, 0.18) 51%,
+    transparent 62%
+  );
+  animation: drawSeam 1s cubic-bezier(0.3, 0.9, 0.35, 1) both;
+  pointer-events: none;
+}
+
+@keyframes drawSeam {
+  from { transform: scaleX(0.16); opacity: 0; }
+  to   { transform: scaleX(1); opacity: 1; }
+}
+
 .finish__inner > * { position: relative; }
 
 .finish__score { font-size: 18px; }
@@ -2775,7 +2808,8 @@ body {
   .finish,
   .finish__inner,
   .finish--win::before,
-  .finish--loss::before {
+  .finish--loss::before,
+  .finish--draw::before {
     animation: none;
   }
   .card__pop { opacity: 1; }
