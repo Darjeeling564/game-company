@@ -1169,6 +1169,57 @@ export const ACTIONS: readonly ActionCard[] = [
       },
     ],
   },
+  {
+    id: 'a045', name: '盟神探湯', ruby: 'くかたち', kind: 'action',
+    origin: 'japan', rarity: 'common',
+    flavor: '熱湯に手を入れさせ、爛れたかどうかで真偽を分ける古い裁き。偽りを述べた者だけが爛れるという。',
+    /*
+     * 2026-12-07 追加。道標は系統ごとの合計が egypt / greece / mesopotamia / norse の6に対し
+     * **china / cthulhu / india / japan は5**だった（その場で実測）。
+     * japan はさらに **common が1種（a005 招集の祈り）だけ**で、そこを埋める。
+     *
+     * 効果タイプの最少は attachEnergy 3 / gainEnergy 3 の次が
+     * applyStatus 4 / selfDamage 4 / coinFlip 4 / **damagePerHeads 4**。
+     * **コモンの持ち点（総合力 60 未満＝最大威力 16.7 未満）に収まるのは damagePerHeads のほう**で、
+     * attachEnergy（35）や gainEnergy（30）を入れると一気に R や SR に跳ねる。
+     *
+     * 総合力 15.0 × 3.6 = 54.0（コモンは 60 未満）。`15 × 2 ÷ 2 = 15`。
+     *
+     * **a005 招集の祈り（searchCreature ＋ draw）とは別の形**にしてある。
+     * 湯に問うのは一度きりなので効果も1つ。
+     */
+    effects: [
+      { type: 'damagePerHeads', target: 'opponentActive', value: 15, count: 2 },
+    ],
+  },
+  {
+    id: 'a046', name: '狂気の山脈', ruby: 'きょうきのさんみゃく', kind: 'action',
+    origin: 'cthulhu', rarity: 'superRare',
+    flavor: '南極の奥に、人より古い都市の壁が立っている。踏み込んだ隊のうち、正気で戻った者はいない。',
+    /*
+     * 2026-12-07 追加。cthulhu も合計5の系統で、**SR が1種（a022 深淵の呼び声）だけ**だった。
+     *
+     * 薄い効果タイプを2つ同時に埋める——**coinFlip 4** と **applyStatus 4**。
+     * **`count: 1` / `min: 1` にしてある**ので、`expectedDamage` の「中身の半分」という
+     * 見積もりが実際の確率（1/2）と正確に一致する。
+     * （`count` を増やすと確率は上がるのに評価は半分のままで、見積もりがずれる）
+     *
+     * 総合力 42.5 × 3.6 = 153.0（SR は 115 以上 190 未満）。
+     * 中身は `damage 70` ＋ `applyStatus` 15 で 85、その半分で 42.5。
+     *
+     * **a041 因果の目（coinFlip の中が damage ＋ draw）とは中身が違う。**
+     * 山脈は「踏み込めば正気を失う」ので、当たったときだけ重く効く形にした。
+     */
+    effects: [
+      {
+        type: 'coinFlip', count: 1, min: 1,
+        then: [
+          { type: 'damage', target: 'opponentActive', value: 70 },
+          { type: 'applyStatus', target: 'opponentActive', status: 'poisoned' },
+        ],
+      },
+    ],
+  },
 ]
 
 // ------------------------------------------------ 絶技（バトル場の対応キャラ専用）
