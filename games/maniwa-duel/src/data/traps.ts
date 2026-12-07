@@ -600,4 +600,31 @@ export const TRAPS: readonly TrapDef[] = [
       { type: 'draw', value: 1 },
     ],
   },
+
+  // --------------------------------- 2026-12-07 追加（待ち行列5）
+  {
+    id: 'a045', name: '盟神探湯', ruby: 'くかたち', kind: 'trap',
+    trapType: 'normal',
+    // maniwa-tcg は damagePerHeads 15×2回（期待値 15）。コインが無いので
+    // **期待値をそのまま固定ダメージにし、×20 で 300**（a035 / a040 と同じ足し方。SPEC 6.1）。
+    flavor: '熱湯に手を入れさせ、爛れたかどうかで真偽を分ける古い裁き。偽りを述べた者だけが爛れるという。',
+    origin: 'japan', rarity: 'common',
+    onActivate: [{ type: 'lifeDamage', target: 'opponent', value: 300 }],
+  },
+  {
+    id: 'a046', name: '狂気の山脈', ruby: 'きょうきのさんみゃく', kind: 'trap',
+    trapType: 'normal',
+    // maniwa-tcg は coinFlip（damage 70 + どく）。
+    //   **内側がダメージ寄りなので期待値を採る**（11-29 に決めた分け方のもう片方）。
+    //   中身が2種類に混ざっているので、**数えられる両方を半分にする**（12-02 の a041 の続き）。
+    //     damage 70 → 期待値 35 → ライフへ ×20 で 700
+    //     どく（評価値 15）→ 期待値 7.5 → ×20 で 150。継続の毒は第2層（SPEC 6.4）なので
+    //     攻撃力の低下に読み替える（i013 / i034 / i042 / i044 と同じ）
+    flavor: '南極の奥に、人より古い都市の壁が立っている。踏み込んだ隊のうち、正気で戻った者はいない。',
+    origin: 'cthulhu', rarity: 'superRare',
+    onActivate: [
+      { type: 'lifeDamage', target: 'opponent', value: 700 },
+      { type: 'atkChange', target: 'opponentMonsterOne', value: -150 },
+    ],
+  },
 ]

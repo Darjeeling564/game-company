@@ -5866,3 +5866,72 @@ reduce 時の computed animation-name:
 - **`prefers-reduced-motion` に追加した。** 基底の style を「開ききった状態」にしてあるので、
   `animation: none` でも**縫い目は出たまま**になる（SPEC 9.4.10 と同じ考え方）
 - **引き分けは 10万戦で 0.6%**（`simultaneous`）。**稀にしか出ないが、出たときに何も無いのは避ける**
+
+### 9.38 道標は**合計5の系統が4つ**あった — 2種足した（2026-12-07 実測）
+
+**A の夜（DD=07 奇数）。種別は道標**（回転は 12-01 絶技 → 12-03 姫神 → 12-05 神具 → **今夜 道標**）。
+
+#### 9.38.1 ★ ジョブの手掛かりは、これで**3夜続けて**古くなっていた
+
+指示には「**道標の UR が無いのは greece / japan / mesopotamia / norse の4系統**。
+mesopotamia と japan を埋めたので**残りは greece / norse**」とあるが、
+**その場で数えたら UR が無い系統は0**（8系統すべてに UR がある）。SR・R・C も欠けている系統は無い。
+
+| 夜 | 種別 | 手掛かりの記述 | 実測 |
+|---|---|---|---|
+| 12-03 | 姫神 | UR が egypt と india に無い | **UR 欠けは0系統** |
+| 12-05 | 神具 | UR の残りは china / greece / india / mesopotamia | **UR 欠けは0系統** |
+| **12-07** | **道標** | **UR の残りは greece / norse** | **UR 欠けは0系統** |
+
+**3種別とも「その場で数える」決まりに救われている。** 括弧書きは実例であって現状ではない。
+
+#### 9.38.2 代わりに見つけた薄いところ（実測）
+
+| 軸 | 実測 |
+|---|---|
+| 系統ごとの合計 | egypt 6 / greece 6 / mesopotamia 6 / norse 6 ＞ **china 5 / cthulhu 5 / india 5 / japan 5** |
+| japan の内訳 | UR1 / SR2 / R1 / **C1** |
+| cthulhu の内訳 | UR1 / **SR1** / R2 / C1 |
+| 道標の target | `opponentActive` **22** ＞ `opponentBenchAll` 7 ＞ `ownActive` 6・`ownBenchAll` 6 ＞ `opponentBenchRandom` 4 |
+| 道標の効果タイプ | `draw` 19 ＞ `damage` 18 ＞ … ＞ `attachEnergy` 3・`gainEnergy` 3 ＞ **`applyStatus` 4・`selfDamage` 4・`coinFlip` 4・`damagePerHeads` 4** |
+
+**合計5の4系統から、レアリティがいちばん薄い2つを選んだ**（japan の common、cthulhu の SR）。
+
+#### 9.38.3 足した2種
+
+| ID | 名前 | 系統/レア | 効果 | 最大威力 | 総合力 |
+|---|---|---|---|---|---|
+| `a045` | 盟神探湯（くかたち） | japan / **C** | `damagePerHeads opponentActive 15×2` | 15.0 | **54.0** |
+| `a046` | 狂気の山脈 | cthulhu / **SR** | `coinFlip`（`damage 70` ＋ `applyStatus どく`） | 42.5 | **153.0** |
+
+（C は 60 未満 / SR は 115 以上 190 未満。**`rarity.ts --diff` ずれ0枚** / **`ultimate-check.ts --diff` 0種**）
+
+これで **japan と cthulhu が合計6**になり、**合計5の系統は china と india の2つに減った**（次の道標の夜の軸）。
+
+#### 9.38.4 ★ コモンの持ち点では、薄い効果タイプを選べない
+
+最初は「いちばん薄い `attachEnergy` 3 / `gainEnergy` 3」を埋めるつもりだった。**が、入らなかった。**
+
+支援の総合力は `最大威力 × 3.6` で、**コモンの上限は 60（＝最大威力 16.7）**。
+ところが `attachEnergy` は1個で **35**、`gainEnergy` は **30** ある。
+**どちらを入れても一発で SR や R に跳ねる**ので、コモンには載せられない。
+
+**コモンに載る薄い効果は `damagePerHeads`（4）だった**ので、そちらを採った。
+**「薄いから埋める」は、持ち点の中に収まるときだけ成り立つ。**
+
+#### 9.38.5 `coinFlip` は `count: 1` / `min: 1` にしてある
+
+`a046` の硬貨を**1回・1回成功**にしたのは、**見積もりと実際の確率を一致させるため**である。
+
+`expectedDamage` は `coinFlip` を**「中身の半分」**で見積もる。
+`count: 1` / `min: 1` なら成功確率はちょうど 1/2 なので、**見積もりが正確**になる。
+`count` を増やすと**実際の確率は上がるのに見積もりは半分のまま**で、ずれが出る。
+
+**中身は `damage 70` ＋ `applyStatus` で評価値 85、その半分で 42.5。**
+`a041 因果の目`（中身が `damage` ＋ `draw`）とは中身が違うので、形が重ならない。
+
+#### 9.38.6 強さの実測（プール抽選 6万戦）
+
+**比べる相手は「同レアリティ・同種別の平均」**＝**道標の common / 道標の SR**。
+
+（数値は 2026-12-07 のレポート 5.6 に貼る）
