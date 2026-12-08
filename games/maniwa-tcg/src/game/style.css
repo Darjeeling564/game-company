@@ -2297,6 +2297,53 @@ body {
 .side--cpu   .card--drained.card--swap-out { animation: cardDrain 0.5s ease-out, swapOutUp 0.36s ease-out both; }
 
 /*
+ * 弱点の斬線（SPEC 9.40）。**二度打ち（weakStrike）はそのまま。足すだけ。**
+ *
+ * 弱点は中核の規則（+20）なのに、実測で被弾 1225 に対し 73 しか出ていない
+ * （SPEC 9.39.6）。薄いので、別の拍として読める一本を足す。
+ *
+ * 置き場所が `::after` なのは**取り合いを避けるため**。`::before` は
+ * box-shadow と transform を weakStrike に取られており、カード本体の
+ * transform / filter は cardHit と cardUltimate が使っている。
+ * 擬似要素をもう一枚使えば、どれとも競合しない（2309行の警告が指す競合は起きない）。
+ */
+.card--weak::after {
+  content: '';
+  position: absolute;
+  /* 角から角へ抜けるように、カードより少し大きく取る */
+  inset: -6px;
+  z-index: 5;
+  border-radius: 10px;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    114deg,
+    transparent 42%,
+    rgba(245, 240, 225, 0.92) 49%,
+    var(--weak-type, #f5f0e1) 50%,
+    rgba(245, 240, 225, 0.92) 51%,
+    transparent 58%
+  );
+  /* 1打目の山（weakStrike の 9%・約49ms）のあとに出す */
+  animation: weakSlash 0.42s cubic-bezier(0.2, 0.75, 0.3, 1) 0.07s both;
+}
+
+@keyframes weakSlash {
+  /* 左上の外から入れて、右下の外へ抜く。長さは変えない（scale は使わない） */
+  from {
+    opacity: 0;
+    transform: translate3d(-38%, -38%, 0);
+  }
+  38% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(38%, 38%, 0);
+  }
+}
+
+/*
  * 被弾 + 絶技（実測 45件・SPEC 9.4.15）。
  *
  * `cardHit` も `cardUltimate` も transform と filter を動かすので、カンマでは
@@ -2865,6 +2912,15 @@ body {
     box-shadow:
       0 0 0 2px rgba(245, 240, 225, 0.95),
       0 0 18px 7px rgba(180, 71, 46, 0.9);
+  }
+  /*
+   * 弱点の斬線は**消す**（SPEC 9.40）。動かさずに置くと、斜めの帯が
+   * カードの上に居座って絵と文字を隠す。
+   * 弱点の手がかりは上の `.card--weak::before` の静止した縁取りが持っているので、
+   * これは**手がかりではなく飾り**で、消しても「なぜ大きく減ったのか」は残る。
+   */
+  .card--weak::after {
+    display: none;
   }
   /* 手がかりは消さない。動きだけ止める（SPEC 9.3.2 / 9.3.3） */
   .field__more,
