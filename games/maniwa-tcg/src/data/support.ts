@@ -1701,4 +1701,46 @@ export const ULTIMATES: readonly UltimateCard[] = [
       { type: 'damage', target: 'opponentBenchAll', value: 20 },
     ],
   },
+  {
+    id: 'u036', name: '摘出', ruby: 'てきしゅつ', kind: 'ultimate',
+    origin: 'cthulhu', rarity: 'ultra', requires: 's012',
+    /*
+     * 対応姫神は `s012 ミ＝ゴ`（SPEC 9.41）。**非EX（superRare・HP120）**なので、
+     * 使用率は非EX の帯（2026-09-05 実測で平均 21.1%）に出ると見込む。
+     *
+     * `s012` の最強ワザ「胞子の霧」は**毒**で削る。**毒を重ねない。**
+     * 気に入った頭だけを筒に移して持ち帰る話なので、
+     * **相手から力の源（エネルギー）を取り去る**形にして役割を分けた。
+     *
+     * SPEC 16.5.1 の検算: s012 の効率は 31.67（80 + applyStatus 15 = 95 をコスト3）。
+     *   100 + discardEnergy 1×15 = 115 → コスト3 で効率 38.33 → 比 1.211（1.05〜1.30 の中）
+     */
+    flavor: '麻酔は使わない。筒に移してもなお見聞きできるほうが、持ち帰る値打ちがあるからだ。',
+    cost: ['forest', 'forest', 'colorless'],
+    effects: [
+      { type: 'damage', target: 'opponentActive', value: 100 },
+      { type: 'discardEnergy', target: 'opponentActive', value: 1 },
+    ],
+  },
+  {
+    id: 'u037', name: '干戚の舞', ruby: 'かんせきのまい', kind: 'ultimate',
+    origin: 'china', rarity: 'ultra', requires: 'd013',
+    /*
+     * 対応姫神は `d013 刑天`（2026-12-03 に足した china × dark の SR）。
+     * こちらも**非EX（HP120）**。
+     *
+     * `d013` の最強ワザ「乱れ斬り」は**入れ替え**で前を動かす。**動かさない。**
+     * 首を落とされてなお舞い続ける話なので、**前だけを見ていない**形にして、
+     * 控えまで届かせた。
+     *
+     * SPEC 16.5.1 の検算: d013 の効率は 30.00（80 + switchOpponent 10 = 90 をコスト3）。
+     *   90 + 10×1.5 = 105 → コスト3 で効率 35.00 → 比 1.167（1.05〜1.30 の中）
+     */
+    flavor: '首はもう無い。斧と盾だけが拍子を覚えていて、倒れるという段取りを知らない。',
+    cost: ['dark', 'dark', 'colorless'],
+    effects: [
+      { type: 'damage', target: 'opponentActive', value: 90 },
+      { type: 'damage', target: 'opponentBenchAll', value: 10 },
+    ],
+  },
 ]
