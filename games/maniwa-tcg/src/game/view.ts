@@ -529,6 +529,8 @@ interface Fx {
   readonly charged: ReadonlySet<number>
   /** 今回エネルギーが**減った**個体。剥がされたことを見せる（SPEC 9.4.9） */
   readonly drained: ReadonlySet<number>
+  /** 個体ID -> 今回**回復した**量（SPEC 9.42）。被弾 `hit` の裏返しで、同じ `prevDamage` から導く */
+  readonly mend: ReadonlyMap<number, number>
   /** 今回場に出た個体 */
   readonly placed: ReadonlySet<number>
   /** 今回**新しく毒になった**個体。すでに毒の個体は含めない（SPEC 9.4.7） */
@@ -655,12 +657,19 @@ function lastAttacker(fresh: readonly LogEntry[]): PlayerId | null {
 
 function makeFx(state: GameState, placed: ReadonlySet<number>): Fx {
   const hit = new Map<number, number>()
+  const mend = new Map<number, number>()
   const charged = new Set<number>()
   const drained = new Set<number>()
   const envenom = new Set<number>()
   for (const c of boardCreatures(state)) {
     const before = prevDamage.get(c.instanceId)
     if (before !== undefined && c.damage > before) hit.set(c.instanceId, c.damage - before)
+    /*
+     * 回復（SPEC 9.42）。**被弾の裏返し**で、同じ `prevDamage` から導ける。
+     * 回復はカードデータで3番目に多い効果（46件）なのに、画面に何も出ていなかった。
+     * `.card--wounded` は「HP が半分以下」という状態で、「いま回復した」ではない
+     */
+    if (before !== undefined && c.damage < before) mend.set(c.instanceId, before - c.damage)
     const energy = prevEnergy.get(c.instanceId)
     if (energy !== undefined && c.attached.length > energy) charged.add(c.instanceId)
     /*
@@ -691,7 +700,7 @@ function makeFx(state: GameState, placed: ReadonlySet<number>): Fx {
 
   const swap = makeSwap(state)
   return {
-    hit, charged, drained, placed, envenom, pointsBefore: prevPoints,
+    hit, mend, charged, drained, placed, envenom, pointsBefore: prevPoints,
     ultimate: lastUltimate(fresh), lunge, burst, weak: makeWeak(state, lunge, striker, hit),
     faint: makeFaint(state, fresh), swapIn: swap.in, swapOut: swap.out,
   }
@@ -857,6 +866,7 @@ function creatureCard(
     + `${damage !== undefined ? ' card--hit' : ''}`
     + `${fx.charged.has(creature.instanceId) ? ' card--charged' : ''}`
     + `${fx.drained.has(creature.instanceId) ? ' card--drained' : ''}`
+    + `${fx.mend.has(creature.instanceId) ? ' card--mend' : ''}`
     /*
      * 弱点に当たった（SPEC 9.4.11）。被弾（card--hit）と必ず同時に起きるので、
      * CSS 側はカード本体の animation を使わず擬似要素だけで見せている
