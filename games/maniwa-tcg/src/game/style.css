@@ -2297,6 +2297,67 @@ body {
 .side--cpu   .card--drained.card--swap-out { animation: cardDrain 0.5s ease-out, swapOutUp 0.36s ease-out both; }
 
 /*
+ * 回復（SPEC 9.42）。**既存の演出は1つも触っていない。足すだけ。**
+ *
+ * カードデータで3番目に多い効果（heal 46件）なのに、画面に何も出ていなかった。
+ * `.card--wounded` は「HP が半分以下」という**状態**で、「いま回復した」ではない。
+ *
+ * **動かすのは `outline` だけ。** transform は cardHit / cardUltimate / swap / lunge に、
+ * filter は cardHit / cardUltimate / cardFaint に、box-shadow は cardDrain / hitRing に、
+ * 擬似要素は絶技・弱点（::before）と毒（::after）に取られている。
+ * `outline` はどれも使っておらず、**`border` と違って箱の大きさに入らない**ので
+ * レイアウトも動かさない。
+ *
+ * 回復と被弾は同時に起きうる（相手を削りつつ自分を回復する形の札がある）。
+ * そのとき cardHit は transform+filter、こちらは outline なので**両方走る**。
+ */
+.card--mend {
+  animation: mendGlow 0.6s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+/*
+ * 回復 + 踏み込み（実測 94件・SPEC 9.42.3'）。
+ *
+ * 踏み込みは `.side--human .card--lunge`（クラス2つ）で、回復は `.card--mend`
+ * （クラス1つ）なので、**順序に関係なく踏み込みが勝って回復が消える**。
+ * 8試合の実測で、回復が出た 151 回のうち **94 回（62%）**がこれだった。
+ *
+ * 2490行の `.card--hit.card--lunge` と同じ形にそろえる。踏み込みは transform、
+ * 回復は outline で**重なるプロパティが無い**ので、カンマで並べれば両方走る。
+ * **既存の規則は書き換えていない。足しただけ。**
+ *
+ * なお `.card--hit` とは**構造上ぶつからない**。被弾も回復も同じ `prevDamage` との
+ * 比較から導いており、`damage > before` と `damage < before` は同時に真にならない。
+ */
+.side--human .card--mend.card--lunge {
+  animation:
+    lungeUp 0.42s cubic-bezier(0.3, 0, 0.2, 1),
+    mendGlow 0.6s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+.side--cpu .card--mend.card--lunge {
+  animation:
+    lungeDown 0.42s cubic-bezier(0.3, 0, 0.2, 1),
+    mendGlow 0.6s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+@keyframes mendGlow {
+  /* 内側から湧いて、外へ抜ける。クリームの芯で確実に見えるようにする */
+  from {
+    outline: 3px solid rgba(245, 240, 225, 0.95);
+    outline-offset: -3px;
+  }
+  55% {
+    outline: 2px solid rgba(245, 240, 225, 0.75);
+    outline-offset: 4px;
+  }
+  to {
+    outline: 0 solid rgba(245, 240, 225, 0);
+    outline-offset: 8px;
+  }
+}
+
+/*
  * 弱点の斬線（SPEC 9.40）。**二度打ち（weakStrike）はそのまま。足すだけ。**
  *
  * 弱点は中核の規則（+20）なのに、実測で被弾 1225 に対し 73 しか出ていない
@@ -2922,6 +2983,19 @@ body {
   .card--weak::after {
     display: none;
   }
+  /*
+   * 回復は**動かさないが、消さない**（SPEC 9.42.4）。
+   * ライフが戻ったことは HP の数字にしか出ないので、印を消すと
+   * 「なぜ増えたのか」の手がかりが画面から無くなる。弱点（9.4.11）と同じ扱いで、
+   * **静止した outline を1描画ぶん置く**。
+   * 基本の `.card--mend` は outline を持たない（動きの中だけで出る）ので、
+   * ここで明示的に置かないと `animation: none` では何も出ない。
+   */
+  .card--mend {
+    animation: none;
+    outline: 3px solid rgba(245, 240, 225, 0.9);
+    outline-offset: 2px;
+  }
   /* 手がかりは消さない。動きだけ止める（SPEC 9.3.2 / 9.3.3） */
   .field__more,
   .field__less { transition: none; }
@@ -3381,7 +3455,17 @@ body {
   .side--human .card--drained.card--swap-in,
   .side--cpu .card--drained.card--swap-in,
   .side--human .card--drained.card--swap-out,
-  .side--cpu .card--drained.card--swap-out {
+  .side--cpu .card--drained.card--swap-out,
+  /*
+   * 回復 + 踏み込み（SPEC 9.42.4）。**ここに足さないと reduce が効かない。**
+   * 上の `.card--mend { animation: none }` はクラス1つなので、
+   * `.side--human .card--mend.card--lunge`（クラス2つ）に負ける。
+   * 2026-12-10 の実測で、reduce を入れても `lungeUp, mendGlow` が走ったままだった。
+   * なお回復の**静止した outline** は `.card--mend` 側の宣言が生きている
+   * （この規則は animation しか触らない）ので、手がかりは残る
+   */
+  .side--human .card--mend.card--lunge,
+  .side--cpu .card--mend.card--lunge {
     animation: none;
   }
 
