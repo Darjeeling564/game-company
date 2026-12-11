@@ -194,6 +194,32 @@ const FIRE: readonly CreatureCard[] = [
         ] },
     ],
   },
+  {
+    /*
+     * fire の UR は japan と india の2系統しか無く、norse の UR も2体で最少の組だった
+     * （SPEC 9.43.2）。`f003 スルト`（rare）の EX 版として置く。
+     * `f001 カグツチ` / `f002 カグツチEX` と同じ並べ方の先例に従った。
+     *
+     * 控えへの飛び火を opponentBenchRandom にしたのは、実測で**4件しか無い
+     * いちばん薄い対象**だから（SPEC 9.43.5）。
+     *
+     * 効率 33.33 は `f011 シヴァEX`（30.00・同じ fire の UR・HP180）と並べて外れていない。
+     * 総合力 180 + 33.33×3 + 100×0.6 = 340.0（UR は 300 以上）。
+     */
+    id: 'f013', name: 'スルトEX', kind: 'creature',
+    flavor: 'ムスペルヘイムの境を守る焔の巨人。終わりの日に炎の剣を掲げて渡り、世界を灼き尽くすと告げられている。',
+    origin: 'norse', rarity: 'ultra',
+    type: 'fire', hp: 180, ex: true, retreatCost: 3, stage: 0,
+    attacks: [
+      { name: '炎の剣', ruby: 'ほのおのつるぎ', cost: ['fire', 'colorless'],
+        effects: [{ type: 'damage', target: 'opponentActive', value: 50 }] },
+      { name: 'ムスペルの焔', ruby: 'ムスペルのほむら', cost: ['fire', 'fire', 'colorless'],
+        effects: [
+          { type: 'damage', target: 'opponentActive', value: 90 },
+          { type: 'damage', target: 'opponentBenchRandom', value: 20 },
+        ] },
+    ],
+  },
 ]
 
 // ------------------------------------------------ 森
@@ -1267,6 +1293,35 @@ const LIGHT: readonly CreatureCard[] = [
         effects: [
           { type: 'damage', target: 'opponentActive', value: 50 },
           { type: 'searchCreature' },
+        ] },
+    ],
+  },
+  {
+    /*
+     * light の UR は実測で **japan の `l001` だけ**だった（`l009` は original 枠）。
+     * 系統側も egypt の UR は2体で最少の組。**属性と系統の薄いところが重なる**ので
+     * ここに置いた（SPEC 9.43.2）。
+     *
+     * `l002 ラー` と同じ egypt の太陽だが別の神。ラーが舟で天を渡るのに対し、
+     * アテンは**円盤から手の形の光線を伸ばす**図像で知られる。ワザ名はそこから。
+     *
+     * 強さは `l001 アマテラスEX` と**同じ効率 31.67** に合わせた（力の底上げをしない）。
+     * 控えに届く形にしたのは、ワザの対象が opponentActive 243 に対し
+     * opponentBenchAll 9 と偏っているため（SPEC 9.43.5）。
+     *
+     * 総合力 170 + 31.67×3 + 95×0.6 = 322.0（UR は 300 以上）。
+     */
+    id: 'l013', name: 'アテン', kind: 'creature',
+    flavor: '唯一の神とされた日輪そのもの。円盤から伸びた光線の先はすべて手の形をしていて、生きとし生けるものに触れる。',
+    origin: 'egypt', rarity: 'ultra',
+    type: 'light', hp: 170, ex: true, retreatCost: 2, stage: 0,
+    attacks: [
+      { name: '日輪の見守り', ruby: 'にちりんのみまもり', cost: ['light', 'colorless'],
+        effects: [{ type: 'damage', target: 'opponentActive', value: 50 }] },
+      { name: '光の手', ruby: 'ひかりのて', cost: ['light', 'light', 'colorless'],
+        effects: [
+          { type: 'damage', target: 'opponentActive', value: 80 },
+          { type: 'damage', target: 'opponentBenchAll', value: 10 },
         ] },
     ],
   },
