@@ -58,6 +58,13 @@ document.addEventListener('pointerdown', (event) => {
  */
 let soundedLog = 0
 let soundedHand = 0
+/*
+ * 回復の音のための蓄積ダメージ（SPEC 9.44.2）。個体ID -> ダメージ。
+ * **`heal` はログに出ない**（`core/effects.ts` の `heal` は `log()` を呼ばない。
+ * すぐ下の `selfDamage` は呼ぶので、意図的な差である）。
+ * ドローが `soundedHand` で手札の増加を見ているのと同じ形で、ここで減少を見る。
+ */
+const soundedDamage = new Map<number, number>()
 
 function playFromLog(next: GameState): void {
   const fresh = next.log.slice(soundedLog)
@@ -76,6 +83,31 @@ function playFromLog(next: GameState): void {
   const hand = next.players[HUMAN].hand.length
   if (hand > soundedHand && next.phase.kind !== 'setup') play('draw')
   soundedHand = hand
+
+  /*
+   * 回復も同じくログに残らないので、**場の蓄積ダメージが減った**ことで見る
+   * （SPEC 9.44.2）。見た目の `.card--mend` は view.ts が `prevDamage` で
+   * 別に持ち回っている。描画層は sound.ts を import しない設計なので、
+   * ドローと同じく**層ごとに持つ**のが既定の形である（9.44.3）。
+   *
+   * **1回の描画につき1回だけ鳴らす**（9.6 の「一度に3つまで」/ SPEC 9.44.5）。
+   * 複数体が同時に回復しても音は1つで、定位は回復した側に寄せる。
+   */
+  let healed: PlayerId | null = null
+  const seen = new Set<number>()
+  for (const owner of [HUMAN, CPU] as const) {
+    const player = next.players[owner]
+    for (const c of [player.active, ...player.bench]) {
+      if (c === null || c === undefined) continue
+      seen.add(c.instanceId)
+      const before = soundedDamage.get(c.instanceId)
+      if (before !== undefined && c.damage < before && healed === null) healed = owner
+      soundedDamage.set(c.instanceId, c.damage)
+    }
+  }
+  // 盤から消えた個体を落とす（instanceId が使い回されたときの誤発火を防ぐ）
+  for (const id of [...soundedDamage.keys()]) if (!seen.has(id)) soundedDamage.delete(id)
+  if (healed !== null) play('heal', healed === HUMAN ? 0.1 : -0.32)
 }
 
 let state: GameState = EMPTY_STATE

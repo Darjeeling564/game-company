@@ -153,6 +153,20 @@ const SFX: Readonly<Record<string, Sfx>> = {
     { wave: 'sine', from: N.a5, to: N.d6, time: 0.14, gain: 0.144, space: 0.4 },
   ],
 
+  /*
+   * 回復（SPEC 9.44）。**ログに出ない出来事**なので、ドローと同じく
+   * `main.ts` 側の差分で鳴らす（`heal` という LogEntry.kind は存在しない）。
+   *
+   * 9.6 の対応は「上昇＝良いこと」なので上昇にするが、
+   * `gainEnergy`（1音・鋭い）とも `point`（2音・鋭い立ち上がり）とも
+   * **聞き分けられるようにする**。回復は派手な出来事ではないので、
+   * **2音をゆっくり重ね、gain は控えめ**にした。
+   */
+  heal: [
+    { wave: 'sine', from: N.d5, to: N.a5, time: 0.26, gain: 0.085, attack: 0.03, space: 0.5 },
+    { wave: 'triangle', from: N.a5, to: N.d6, time: 0.3, gain: 0.05, delay: 0.12, attack: 0.04, cutoff: 5200, space: 0.55 },
+  ],
+
   // --- 支援カード ---
   item: [
     { noise: true, from: 0, band: 3200, bandTo: 1400, time: 0.09, gain: 0.078 },
